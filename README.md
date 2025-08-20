@@ -1,4 +1,5 @@
-# SECUREBERT 2.0: An Enhanced Encoder-Based Domain-Specific Language Model
+# SecureBERT 2.0: An Enhanced Encoder-Based Domain-Specific Language Model
+This model has been built on top of an existing open source model – SecureBERT – and it is the version 2.0 officially released by Cisco. We are aiming to contribute to the cybersecurity and AI research community by advancing state-of-the-art methods, enabling transparency, and fostering collaboration. This allows practitioners, researchers, and organizations to build upon our work, accelerate innovation, and collectively strengthen defenses against emerging cyber threats.
 
 Weights for each task are currently saved on Google Drive. Deployment to Hugging Face is planned after approval:
 
@@ -40,11 +41,11 @@ Weights for each task are currently saved on Google Drive. Deployment to Hugging
 ## Training and Evaluation Scripts
 
 ### MLM / Base Model
-- **`train.py`** – Train MLM (SecureBert 2.0) starting from ModernBert.  
-- **`code_mlm_eval.py`** – Code MLM evaluation for SecureBert 2.0.  
-- **`SecureBert2_mlm_eval.py`** – Evaluation (`Verbs.csv` and `Object_pred.csv`) for SecureBert 2.0.  
-- **`SecureBert_mlm_eval.py`** – Evaluation (`Verbs.csv` and `Object_pred.csv`) for original SecureBert.  
-- **`run_modernbert.py`** – Single-instance inference for SecureBert 2.0 MLM.  
+- **`train.py`** – Train MLM (SecureBERT 2.0) starting from ModernBert.  
+- **`code_mlm_eval.py`** – Code MLM evaluation for SecureBERT 2.0.  
+- **`SecureBert2_mlm_eval.py`** – Evaluation (`Verbs.csv` and `Object_pred.csv`) for SecureBERT 2.0.  
+- **`SecureBert_mlm_eval.py`** – Evaluation (`Verbs.csv` and `Object_pred.csv`) for original SecureBERT.  
+- **`run_modernbert.py`** – Single-instance inference for SecureBERT 2.0 MLM.  
 
 ### BiEncoder
 - **`BiEncoder_train.py`** – Train BiEncoder model.  
