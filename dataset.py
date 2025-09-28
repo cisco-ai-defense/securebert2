@@ -8,12 +8,11 @@ import glob
 import os
 import tqdm
 from datasets import load_from_disk
-from transformers import AutoModelForMaskedLM, AutoTokenizer, get_scheduler, DataCollatorForLanguageModeling
+from transformers import AutoTokenizer
 import json
 import torch
 from datasets import load_dataset
-import random
-from sentence_transformers import SentenceTransformer, InputExample, models, losses
+from sentence_transformers import InputExample
 
 class ModernBertDataset():
     def __init__(self, primus_seed_pth, primus_fineweb_dir, primus_instruct_pth):
@@ -127,12 +126,6 @@ class Mrr_ContrastiveLearningDataset():
     def __getitem__(self, idx):
         curr_txt = self.txt_data[idx]
         return InputExample(texts=[curr_txt[0], curr_txt[1]])
-        # ran = list(range(0, self.top))
-        # ran.remove(idx)
-        # neg_idx = random.choice(ran)
-        # _, neg = self.txt_data[neg_idx]
-        # # anchor, positive, negative
-        # return curr_txt[0], curr_txt[1], neg 
     def __len__(self):
         return len(self.txt_data)
 
@@ -142,18 +135,6 @@ class NerDataset():
         self.ner_tags = list()
         ner_dataset = load_from_disk("NER_dataset")
         second_ner_dataset = load_from_disk("augmented_ner_dataset")
-
-        # raw_dataset = load_dataset("PranavaKailash/CyNER2.0_augmented_dataset")
-        # self.num_labels = raw_dataset["train"].features["ner_tags"].feature.num_classes
-        # label_list = raw_dataset["train"].features["ner_tags"].feature.names
-        # print(label_list)
-
-        # raw_dataset = load_dataset("bnsapa/cybersecurity-ner")
-        # self.num_labels = raw_dataset["train"].features["ner_tags"].feature.num_classes
-        # label_list = raw_dataset["train"].features["ner_tags"].feature.names
-        # print(label_list)
-        # assert 1 == 2
-
         second_to_first = {0: 10, 1: 0, 2: 0, 3:1, 4: 2, 5: 3, 6: 10, 7: 4, 8: 10, 9: 5, 10: 10, 11 : 6, 12: 7, 13 : 8, 14: 10, 15: 9, 16: 10}
 
         if mode == "train":
@@ -171,11 +152,7 @@ class NerDataset():
                 nt = second_ner_dataset['validation'][idx]['ner_tags']
                 nt = [second_to_first[n] for n in nt]
                 self.ner_tags.append(nt)
-            # for idx in tqdm.tqdm(range(len(second_ner_dataset["test"]))):
-            #     self.txt_data.append(second_ner_dataset['test'][idx]['tokens'])
-            #     nt = second_ner_dataset['test'][idx]['ner_tags']
-            #     nt = [second_to_first[n] for n in nt]
-            #     self.ner_tags.append(nt)
+                
             raw_dataset = load_dataset("bnsapa/cybersecurity-ner")
             self.num_labels = raw_dataset["train"].features["ner_tags"].feature.num_classes
             label_list = raw_dataset["train"].features["ner_tags"].feature.names
@@ -187,26 +164,7 @@ class NerDataset():
             raw_dataset = load_dataset("bnsapa/cybersecurity-ner")
             self.num_labels = raw_dataset["test"].features["ner_tags"].feature.num_classes
             label_list = raw_dataset["train"].features["ner_tags"].feature.names
-            label2id = {label: i for i, label in enumerate(label_list)}
-        # text_data = open("train.txt", "r")
-        # curr_ner_tags = list()
-        # curr_txt_data = list()
-        # for line in text_data:
-        #     line_split = line.split()
-        #     curr_txt_data.append(line_split[0])
-        #     curr_id = label2id[line_split[1]]
-        #     curr_ner_tags.append(curr_id)
-        #     if line_split[0] == ".":
-        #         self.txt_data.append(curr_txt_data)
-        #         self.ner_tags.append(curr_ner_tags)
-        #         curr_txt_data = list()
-        #         curr_ner_tags = list()
-        #         print(self.txt_data[-1])
-        #         print(self.ner_tags[-1])
-        #         assert 1 == 2
-        # assert 1 == 2
 
-            # curr_ner_tags.append(line_split[1])
 
 
         assert len(self.ner_tags) == len(self.txt_data)
@@ -218,7 +176,6 @@ class NerDataset():
             is_split_into_words=True,
             truncation=True,
             max_length=1024, 
-            # return_offsets_mapping=True # Not strictly needed for this method, but useful for debugging
         )
         self.labels = []
         # Iterate through each example in the batch
@@ -284,106 +241,6 @@ class Eval_SentimentVulnerabilityDataset():
     def __len__(self):
         return len(self.txt_data)
 
-# @dataclass
-# class FlowRecord:
-#     id: int
-#     dur: float
-#     proto: str
-#     service: str
-#     state: str
-#     spkts: int
-#     dpkts: int
-#     sbytes: int
-#     dbytes: int
-#     rate: float
-#     sttl: int
-#     dttl: int
-#     sload: float
-#     dload: float
-#     sloss: int
-#     dloss: int
-#     sinpkt: float
-#     dinpkt: float
-#     sjit: float
-#     djit: float
-#     swin: int
-#     stcpb: float
-#     dtcpb: float
-#     dwin: int
-#     tcprtt: float
-#     synack: float
-#     ackdat: float
-#     smean: int
-#     dmean: int
-#     trans_depth: int
-#     response_body_len: int
-#     ct_srv_src: int
-#     ct_state_ttl: int
-#     ct_dst_ltm: int
-#     ct_src_dport_ltm: int
-#     ct_dst_sport_ltm: int
-#     ct_dst_src_ltm: int
-#     is_ftp_login: int
-#     ct_ftp_cmd: int
-#     ct_flw_http_mthd: int
-#     ct_src_ltm: int
-#     ct_srv_dst: int
-#     is_sm_ips_ports: int
-#     gt: str    # attack_cat
-
-# class FlowTemplateDataset(Dataset):
-#     template = (
-#         "proto: {proto} | service: {service} | state: {state} | spkts: {spkts} | "
-#         "dpkts: {dpkts} | sbytes: {sbytes} | dbytes: {dbytes} | rate: {rate} | sttl: {sttl} | "
-#         "dttl: {dttl} | sload: {sload} | dload: {dload} | sloss: {sloss} | dloss: {dloss} | "
-#         "sinpkt: {sinpkt} | dinpkt: {dinpkt} | sjit: {sjit} | djit: {djit} | swin: {swin} | "
-#         "stcpb: {stcpb} | dtcpb: {dtcpb} | dwin: {dwin} | tcprtt: {tcprtt} | synack: {synack} | "
-#         "ackdat: {ackdat} | smean: {smean} | dmean: {dmean} | trans_depth: {trans_depth} | "
-#         "response_body_len: {response_body_len} | ct_srv_src: {ct_srv_src} | ct_state_ttl: {ct_state_ttl} | "
-#         "ct_dst_ltm: {ct_dst_ltm} | ct_src_dport_ltm: {ct_src_dport_ltm} | ct_dst_sport_ltm: {ct_dst_sport_ltm} | "
-#         "ct_dst_src_ltm: {ct_dst_src_ltm} | is_ftp_login: {is_ftp_login} | ct_ftp_cmd: {ct_ftp_cmd} | "
-#         "ct_flw_http_mthd: {ct_flw_http_mthd} | ct_src_ltm: {ct_src_ltm} | ct_srv_dst: {ct_srv_dst} | "
-#         "is_sm_ips_ports: {is_sm_ips_ports}"
-#     )
-
-#     field_names = [
-#         "id", "dur", "proto", "service", "state", "spkts", "dpkts", "sbytes", "dbytes", "rate",
-#         "sttl", "dttl", "sload", "dload", "sloss", "dloss", "sinpkt", "dinpkt", "sjit", "djit",
-#         "swin", "stcpb", "dtcpb", "dwin", "tcprtt", "synack", "ackdat", "smean", "dmean",
-#         "trans_depth", "response_body_len", "ct_srv_src", "ct_state_ttl", "ct_dst_ltm",
-#         "ct_src_dport_ltm", "ct_dst_sport_ltm", "ct_dst_src_ltm", "is_ftp_login", "ct_ftp_cmd",
-#         "ct_flw_http_mthd", "ct_src_ltm", "ct_srv_dst", "is_sm_ips_ports", "attack_cat", "label"
-#     ]
-
-#     # All template fields except the last two
-#     template_fields = field_names[2:-2]  # skips id, dur, then stops before attack_cat, label
-
-#     def __init__(self, csv_path):
-#         self.rows = []
-#         with open(csv_path, newline='') as csvfile:
-#             reader = csv.reader(csvfile)
-#             header = next(reader)
-#             for row in reader:
-#                 self.rows.append(row)
-
-#     def __len__(self):
-#         return len(self.rows)
-
-#     def __getitem__(self, idx):
-#         row = self.rows[idx]
-#         # Map field names to their values
-#         record = dict(zip(self.field_names, row))
-#         # Prepare the template dict for formatting
-#         template_dict = {k: record[k] for k in self.template_fields}
-#         # Compose template string
-#         template_str = self.template.format(**template_dict)
-#         # Use second last column as gt/label
-#         gt = record["attack_cat"]
-#         return template_str, gt
-
-
-
-
 if __name__ == "__main__":
     primus_seed_pth = "Primus-Seed_dataset/train/data-00000-of-00001.arrow"
     primus_fineweb_dir = "Primus-FineWeb_dataset/train"
@@ -398,11 +255,3 @@ if __name__ == "__main__":
     df = SentimentVulnerabilityDataset()
     print(df[0])
 
-## some docs about the Hugging Face:
-# encoded = self.tokenizer(
-#             text,
-#             padding="max_length",
-#             truncation=True,
-#             max_length=self.max_seq_length,
-#             return_tensors="pt", 
-#         )
