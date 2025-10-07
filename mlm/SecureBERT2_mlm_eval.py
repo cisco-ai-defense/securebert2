@@ -42,16 +42,6 @@ def evaluate_model_on_dataset(
     checkpoint = torch.load(model_path, map_location=torch.device(device))
     model.load_state_dict(checkpoint["model_state_dict"])
 
-    # model = quantize_dynamic(
-    #     model,  # Model to quantize
-    #     {torch.nn.Linear},  # Specify the layers to quantize (e.g., Linear layers)
-    #     dtype=torch.qint8  # Quantization data type (8-bit integers)
-    # )
-
-    # tokenizer = AutoTokenizer.from_pretrained("ehsanaghaei/SecureBERT")
-    # model = AutoModelForMaskedLM.from_pretrained("ehsanaghaei/SecureBERT")
-
-
     model.to(device)
     model.eval()  # Set model to evaluation mode
 

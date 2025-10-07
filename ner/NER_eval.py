@@ -5,12 +5,9 @@
 import torch
 import tqdm
 import os
-from lightning.fabric import Fabric
-from lightning.fabric.strategies import DDPStrategy
-from transformers import AutoModelForTokenClassification, AutoTokenizer, DataCollatorForTokenClassification, AutoModelForMaskedLM
-from torch.utils.data.distributed import DistributedSampler
+from transformers import AutoModelForTokenClassification, AutoTokenizer, DataCollatorForTokenClassification
 from datasets import load_dataset
-from seqeval.metrics import classification_report, f1_score, precision_score, recall_score
+from seqeval.metrics import classification_report
 
 def evaluate_model_on_dataset(
     checkpoint_path, device="cuda:0"):
@@ -75,12 +72,6 @@ def evaluate_model_on_dataset(
         label2id=label2id
     )
 
-    # model = AutoModelForMaskedLM.from_pretrained(
-    #     "answerdotai/ModernBERT-base",
-    #     attn_implementation="sdpa",
-    #     num_labels=num_labels
-    # )
-
     # Load trained model weights
     if not os.path.exists(checkpoint_path):
         print(f"Error: Checkpoint not found at {checkpoint_path}")
@@ -94,12 +85,6 @@ def evaluate_model_on_dataset(
 
     model = AutoModelForTokenClassification.from_pretrained("Cyber-ThreaD/SecureBERT-CyNER")
     model.to(device)
-    # model = AutoModelForTokenClassification.from_pretrained(
-    #     "Cyber-ThreaD/SecureBERT-APTNER",
-    #     num_labels=num_labels,
-    #     id2label=id2label,
-    #     label2id=label2id)
-    # model.to(device)
 
     # --- Evaluation Loop ---
     model.eval() # Set model to evaluation mode
