@@ -31,14 +31,6 @@ def evaluate_model_on_dataset(
         results (list): List of dictionaries containing evaluation details per row.
     """
 
-    # Load tokenizer and model
-    # tokenizer = AutoTokenizer.from_pretrained("answerdotai/ModernBERT-base")
-    # model = AutoModelForMaskedLM.from_pretrained("answerdotai/ModernBERT-base")
-
-    # # # Load fine-tuned weights
-    # checkpoint = torch.load(model_path, map_location=torch.device(device))
-    # model.load_state_dict(checkpoint["model_state_dict"])
-
     tokenizer = AutoTokenizer.from_pretrained("ehsanaghaei/SecureBERT")
     model = AutoModelForMaskedLM.from_pretrained("ehsanaghaei/SecureBERT")
 
@@ -57,20 +49,15 @@ def evaluate_model_on_dataset(
     skipped = 0
 
     for _, row in tqdm(df.iterrows(), total=len(df)):
-        # sentence = row["sentence"]
-        # ground_truth = row["y"]
         sentence = row['masked_input']
         ground_truth = row["masked_token"]
-        # possible_answers = eval(row["y_"])  # Convert string to list
-        # sentence = sentence.replace("<mask>", "[MASK]")
+
         try:
             sentence = sentence.replace("[MASK]", "<mask>")
         except:
             print("continue")
             continue
-        # print(sentence)
 
-        # Tokenize input with <mask>
         try: 
             inputs = tokenizer(
                 sentence, return_tensors="pt", add_special_tokens=True, truncation=True
@@ -101,10 +88,6 @@ def evaluate_model_on_dataset(
             continue
 
         top_n_tokens = [tokenizer.decode(token_id).strip() for token_id in top_n_token_ids]
-
-        # print(possible_answers)
-        # print(top_n_tokens)
-        # assert 1 == 2
 
         # Check if any of the top N predictions are in the possible answers
         ans = [ground_truth]

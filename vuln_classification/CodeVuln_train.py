@@ -122,5 +122,3 @@ def train_model(checkpoint_path):
 
 if __name__ == "__main__":
     train_model(checkpoint_path = "final_base_modernsecurebert_pths/checkpoint_epoch_20.pth")
-    # world_size = 4  # Number of GPUs
-    # torch.multiprocessing.spawn(train_model, args=(world_size,), nprocs=world_size, join=True)

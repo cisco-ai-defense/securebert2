@@ -41,30 +41,11 @@ def evaluate_model_on_dataset(
     checkpoint = torch.load(model_path, map_location=torch.device(device))
     model.load_state_dict(checkpoint["model_state_dict"])
 
-    # model = quantize_dynamic(
-    #     model,  # Model to quantize
-    #     {torch.nn.Linear},  # Specify the layers to quantize (e.g., Linear layers)
-    #     dtype=torch.qint8  # Quantization data type (8-bit integers)
-    # )
-
-    # tokenizer = AutoTokenizer.from_pretrained("ehsanaghaei/SecureBERT")
-    # model = AutoModelForMaskedLM.from_pretrained("ehsanaghaei/SecureBERT")
-
-
     model.to(device)
     model.eval()  # Set model to evaluation mode
 
     # Load dataset
     df = pd.read_csv(dataset_path)
-    # headers = df.columns.tolist()
-    # # original_code', 'masked_input', 'masked_token
-    # print("heloooooooo")
-    # print(df['original_code'][0])
-    # print("noo")
-    # print(df['masked_input'][0])
-    # print("yesss")
-    # print(df['masked_token'][0])
-    # assert 1 == 2
 
     # Evaluation loop
     correct_predictions = 0
@@ -75,11 +56,6 @@ def evaluate_model_on_dataset(
     for _, row in tqdm(df.iterrows(), total=len(df)):
         sentence = row['masked_input']
         ground_truth = row["masked_token"]
-        # sentence = row["sentence"]
-        # ground_truth = row["y"]
-        # possible_answers = eval(row["y_"])  # Convert string to list
-        # sentence = sentence.replace("<mask>", "[MASK]")
-        # print(sentence)
 
         # Tokenize input with <mask>
         try:
@@ -109,11 +85,6 @@ def evaluate_model_on_dataset(
         except:
             continue
         top_n_tokens = [tokenizer.decode(token_id).strip() for token_id in top_n_token_ids]
-
-        # print(possible_answers)
-        # print(top_n_tokens)
-        # assert 1 == 2
-
         # Check if any of the top N predictions are in the possible answers
         ans = [ground_truth]
         is_correct = any(token in ans for token in top_n_tokens)

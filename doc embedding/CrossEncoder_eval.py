@@ -7,7 +7,7 @@ from torch.utils.data import DataLoader
 from tqdm import tqdm
 from transformers import AutoModelForMaskedLM, AutoTokenizer
 from dataset import ContrastiveLearningDataset, Eval_ContrastiveDataset
-from sentence_transformers import SentenceTransformer
+
 
 
 device = "cuda"
@@ -24,9 +24,6 @@ def evaluate_model(model, tokenizer, dataset, max_seq_length=1024, batch_size=8,
     answer_embeddings = []
     with torch.no_grad():
         for batch in tqdm(dataloader, desc="Generating Embeddings"):
-            # print(batch)
-            # assert 1 == 2
-            # questions, answers = zip(*batch)
             questions, answers = batch
             encoded_questions = tokenizer(
                 list(questions),
@@ -72,14 +69,10 @@ if __name__ == "__main__":
     # Load tokenizer and model
     tokenizer = AutoTokenizer.from_pretrained("answerdotai/ModernBERT-base")
     model = AutoModelForMaskedLM.from_pretrained("answerdotai/ModernBERT-base", attn_implementation="sdpa")
-    # model_path = "checkpoint_epoch_9.pth"
-    # model_path = "final_base_modernsecurebert_pths/checkpoint_epoch_20.pth"
+
     model_path = "embedding_sim_weights/checkpoint_epoch_9.pth"
     checkpoint = torch.load(model_path, map_location=torch.device(device))
     model.load_state_dict(checkpoint["model_state_dict"])
-
-    # Loading Attack Bert
-    # model = SentenceTransformer('basel/ATTACK-BERT')
 
     # Load dataset
     dataset = Eval_ContrastiveDataset()

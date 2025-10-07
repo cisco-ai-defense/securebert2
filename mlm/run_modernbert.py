@@ -21,7 +21,6 @@ model = AutoModelForMaskedLM.from_pretrained("ehsanaghaei/SecureBERT")
 model.eval()
 
 # Input text with a [MASK] token
-inputs = "Search order attacks [MASK] when an adversary abuses the order in which Windows searches for programs that are not given a path"
 inputs = ''' When an application loads a DLL without specifying the full path, Windows searches directories in a specific order. This can be exploited by an attacker, as shown below:
  
 python
