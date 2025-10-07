@@ -156,10 +156,9 @@ Repository Structure
 
 ## Installation
 
-1.  **Clone the repository (if applicable):**
+1.  **Clone the repository:**
     ```bash
-    git clone <your-repo-url>
-    cd <your-repo-name>
+    git clone https://github.com/cisco-ai-defense/securebert2.git
     ```
 
 2.  **Create a virtual environment (recommended):**
@@ -215,6 +214,10 @@ For evaluation, provide a list of Hugging Face model IDs along with the evaluati
     ]
 
 ```
+Similar to training, simply run:
+```bash
+python SecureBERT2_mlm_eval.py
+```
 
 # Contribution
 
@@ -226,4 +229,3 @@ We welcome contributions to improve SecureBERT 2.0, including:
 
 Please review CONTRIBUTING.md for guidelines.
 
----
