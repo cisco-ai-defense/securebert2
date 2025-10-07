@@ -2,24 +2,15 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-from datasets import load_dataset
 from sentence_transformers import (
-    SentenceTransformer,
-    SentenceTransformerTrainer,
-    SentenceTransformerTrainingArguments,
-    SentenceTransformerModelCardData, 
+    SentenceTransformer, 
 )
 from sentence_transformers.losses import MultipleNegativesRankingLoss
-from sentence_transformers.training_args import BatchSamplers
-from sentence_transformers.evaluation import TripletEvaluator
 from dataset import Mrr_ContrastiveLearningDataset
 ##
-import math, random, torch, tqdm
+import math, torch
 from torch.utils.data import DataLoader
-from datasets import load_from_disk
-from sentence_transformers import SentenceTransformer, InputExample, models, losses
-from transformers import AutoTokenizer, AutoModel   # <- use base model, not *ForMaskedLM
-from transformers import AutoModelForMaskedLM
+from sentence_transformers import SentenceTransformer, models
 
 
 
@@ -28,11 +19,7 @@ word_emb = models.Transformer(
     "answerdotai/ModernBERT-base",
     max_seq_length=512
 )
-# word_emb = AutoModelForMaskedLM.from_pretrained(
-#         "answerdotai/ModernBERT-base",
-#         attn_implementation="sdpa"
-#     )
-# word_emb = AutoModel.from_pretrained("answerdotai/ModernBERT-base", attn_implementation="sdpa")
+ 
 sd = torch.load(
     "final_base_modernsecurebert_pths/checkpoint_epoch_20.pth",
     map_location=device
@@ -66,11 +53,11 @@ model.fit(
     train_objectives=[(train_dataloader, loss)],
     epochs=num_epochs,
     warmup_steps=warmup_steps,
-    output_path="modernbert_dual_encoder_mnr",
-    use_amp=True,                 # fp16 if GPU ‑‒> speed/memory
+    output_path="modernbert_biencoder_mnr",
+    use_amp=True,                
     show_progress_bar=True
 )
 
-model.save("final_2")
+model.save("biencoder_model")
 
 

@@ -28,6 +28,7 @@ def cont_collate_fn(batch):
     return list(text_1), list(text_2)
 
 def train_model(checkpoint_path):
+    
     fabric.launch()
     # torch.distributed.init_process_group(backend="nccl", rank=rank, world_size=world_size)
     # torch.cuda.set_device(rank)
@@ -36,6 +37,7 @@ def train_model(checkpoint_path):
     # Paths to your datasets
     df = ContrastiveLearningDataset()
     rng = random.Random()
+
     # Hyperparameters
     max_seq_length = 1024
     batch_size_per_gpu = 8  # Adjust based on memory usage
