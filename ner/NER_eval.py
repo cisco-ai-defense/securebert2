@@ -1,26 +1,23 @@
 # Copyright 2025 Cisco Systems, Inc. and its affiliates
 #
 # SPDX-License-Identifier: Apache-2.0
-
 import torch
 import tqdm
-import os
 from transformers import AutoModelForTokenClassification, AutoTokenizer, DataCollatorForTokenClassification
 from datasets import load_dataset
 from seqeval.metrics import classification_report
 
-def evaluate_model_on_dataset(
-    checkpoint_path, device="cuda:0"):
+def evaluate_model_on_dataset(model_id, device="cuda:0"):
     max_seq_length = 1024
     batch_size = 8
-    tokenizer = AutoTokenizer.from_pretrained("answerdotai/ModernBERT-base")
-    tokenizer = AutoTokenizer.from_pretrained("Cyber-ThreaD/SecureBERT-CyNER")
+
+    print(f"\nEvaluating model: {model_id}")
+    tokenizer = AutoTokenizer.from_pretrained(model_id)
     raw_dataset = load_dataset("bnsapa/cybersecurity-ner")
     label_list = raw_dataset["train"].features["ner_tags"].feature.names
     num_labels = len(label_list)
     id2label = {i: label for i, label in enumerate(label_list)}
     label2id = {label: i for i, label in enumerate(label_list)}
-    print(label_list)
 
     def tokenize_and_align_labels(examples):
         tokenized_inputs = tokenizer(
@@ -47,7 +44,6 @@ def evaluate_model_on_dataset(
         tokenized_inputs["labels"] = labels
         return tokenized_inputs
 
-    # Apply preprocessing to the test split
     processed_test_dataset = raw_dataset["test"].map(
         tokenize_and_align_labels,
         batched=True,
@@ -56,99 +52,61 @@ def evaluate_model_on_dataset(
 
     data_collator = DataCollatorForTokenClassification(tokenizer=tokenizer)
 
-    # DataLoader (no DistributedSampler needed for single GPU)
     test_dataloader = torch.utils.data.DataLoader(
         processed_test_dataset,
         batch_size=batch_size,
-        shuffle=False, # No need to shuffle for evaluation
+        shuffle=False,
         collate_fn=data_collator
     )
 
     model = AutoModelForTokenClassification.from_pretrained(
-        "answerdotai/ModernBERT-base",
-        attn_implementation="sdpa",
+        model_id,
         num_labels=num_labels,
         id2label=id2label,
         label2id=label2id
     )
-
-    # Load trained model weights
-    if not os.path.exists(checkpoint_path):
-        print(f"Error: Checkpoint not found at {checkpoint_path}")
-        return
-
-    print(f"Loading model weights from {checkpoint_path}")
-    checkpoint = torch.load(checkpoint_path, map_location=device)
-    model.load_state_dict(checkpoint["model_state_dict"])
-    model.to(device) # Move model to the specified device
-    print("Model weights loaded.")
-
-    model = AutoModelForTokenClassification.from_pretrained("Cyber-ThreaD/SecureBERT-CyNER")
     model.to(device)
+    model.eval()
 
-    # --- Evaluation Loop ---
-    model.eval() # Set model to evaluation mode
     all_predictions = []
     all_true_labels = []
-    total_eval_loss = 0
 
-    print("Starting evaluation...")
     progress_bar = tqdm.tqdm(test_dataloader, desc="Evaluating")
-
-    with torch.no_grad(): # Disable gradient calculations for inference
+    with torch.no_grad():
         for batch in progress_bar:
-            # Move batch tensors to the device
             input_ids = batch['input_ids'].to(device)
             attention_mask = batch['attention_mask'].to(device)
             labels = batch['labels'].to(device)
 
-            outputs = model(
-                input_ids=input_ids,
-                attention_mask=attention_mask,
-                labels=labels
-            )
-
-            loss = outputs.loss
+            outputs = model(input_ids=input_ids, attention_mask=attention_mask, labels=labels)
             logits = outputs.logits
-
-            total_eval_loss += loss.item()
-
-            # Get predictions (argmax over the label dimension)
             predictions = torch.argmax(logits, dim=-1)
 
-            # Convert to CPU and numpy for processing with seqeval
             predictions = predictions.cpu().numpy()
             labels = labels.cpu().numpy()
 
-            # Collect predictions and true labels, ignoring -100
             for pred_seq, true_seq in zip(predictions, labels):
                 true_labels_filtered = []
                 predictions_filtered = []
                 for p, t in zip(pred_seq, true_seq):
-                    if t != -100: # -100 is the ignore_index
+                    if t != -100:
                         true_labels_filtered.append(id2label[t])
                         predictions_filtered.append(id2label[p])
                 all_true_labels.append(true_labels_filtered)
                 all_predictions.append(predictions_filtered)
 
-    # Calculate overall average loss
-    avg_eval_loss = total_eval_loss / len(test_dataloader)
-
-    print("\n--- Evaluation Results ---")
-    print(f"Average Evaluation Loss: {avg_eval_loss:.4f}")
-
-    # Generate and print the classification report
     report = classification_report(all_true_labels, all_predictions, digits=4)
-    print("\nClassification Report:\n")
-    print(report)
+    print(f"\nClassification Report for {model_id}:\n{report}")
 
 if __name__ == "__main__":
-
-    model_checkpoint_path = "final_ner_original/take_2/checkpoint_epoch_20.pth"
     device = "cuda" if torch.cuda.is_available() else "cpu"
 
-    # Evaluate the model
-    evaluate_model_on_dataset(
-        checkpoint_path=model_checkpoint_path,
-        device=device
-    )
+    # Provide your list of Hugging Face model IDs or local paths here
+    model_list = [
+        "/teamspace/studios/this_studio/secure_modern_bert/Models/ner",
+        "Cyber-ThreaD/SecureBERT-CyNER"
+        # Add more models as needed
+    ]
+
+    for model_id in model_list:
+        evaluate_model_on_dataset(model_id, device=device)
