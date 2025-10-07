@@ -1,108 +1,229 @@
-# SecureBERT 2.0: An Enhanced Encoder-Based Domain-Specific Language Model
+# SecureBERT 2.0: Advanced Domain-Specific Language Model for Cybersecurity Intelligence
 ## About The Project
 
-SecureBERT 2.0 is Cisco’s officially released, domain-adapted encoder-only language model for cybersecurity and threat intelligence, built on top of the open-source SecureBERT. Leveraging the ModernBERT architecture, it introduces long-context modeling and hierarchical encoding to handle complex documents such as threat reports and source code. Trained on a massive corpus of over 13 billion text tokens and 53 million code tokens, SecureBERT 2.0 achieves state-of-the-art performance in semantic search, entity extraction, vulnerability detection, and threat analysis. With this release, Cisco aims to contribute to the cybersecurity and AI research community by advancing methods, enabling transparency, and fostering collaboration—empowering practitioners, researchers, and organizations to build upon our work, accelerate innovation, and strengthen defenses against emerging cyber threats.
+[**SecureBERT 2.0**](https://arxiv.org/pdf/2510.00240) is **Cisco AI**'s officially released, domain-adapted encoder-based language model for cybersecurity and threat intelligence. Built on the ModernBERT architecture, it incorporates hierarchical encoding and long-context modeling, enabling effective processing of complex cybersecurity documents, source code, and threat intelligence reports. Pretrained on a massive, multi-modal corpus—including over 13 billion text tokens and 53 million code tokens—SecureBERT 2.0 achieves state-of-the-art performance in semantic search, named entity recognition, code vulnerability detection, and threat analysis. With this release, Cisco aims to advance research in cybersecurity and AI by promoting transparency, enabling collaboration, and empowering practitioners, researchers, and organizations to build upon this work, accelerate innovation, and strengthen defenses against emerging cyber threats.
 
-## Getting Started
-
-To get a local copy up and running follow these simple steps.
-1. Clone the repository:
-```
-git clone https://github.com/cisco-ai-defense/securebert2.git
-```
-
-2. Install the required packages:
-```
-pip install -r requirements.txt
-```
 
 ---
 
+## Key Features
+
+- **Domain-Specific Pretraining**: Extensive cybersecurity corpus, including threat reports, vulnerability advisories, technical blogs, and source code.
+- **Multi-Modal Understanding**: Integrates natural language and code for advanced vulnerability detection and threat intelligence.
+- **Hierarchical & Long-Context Modeling**: Captures both fine-grained and high-level structures across extended documents.
+- **Optimized for Cybersecurity Tasks**:
+  - Semantic search and document retrieval
+  - Named entity recognition (NER)
+  - Code vulnerability detection
+  - Threat intelligence analysis
+
+---
+
+## Pretraining Dataset
+
+| Dataset Category             | Code Tokens | Text Tokens |
+|-------------------------------|------------|------------|
+| Seed corpus                   | 9,406,451  | 256,859,788 |
+| Large-scale web text          | 268,993    | 12,231,942,693 |
+| Reasoning-focused data        | --         | 3,229,293 |
+| Instruction-tuning data       | 61,590     | 2,336,218 |
+| Code vulnerability corpus     | 2,146,875  | -- |
+| Cybersecurity dialogue data   | 41,503,749 | 56,871,556 |
+| Original baseline dataset     | --         | 1,072,798,637 |
+| **Total**                     | 53,387,658 | 13,623,037,185 |
+
+---
+
+## MLM Evaluation (Masked Language Modeling)
+
+SecureBERT 2.0 demonstrates strong domain-specific understanding:
+
+| Top-n | Objects (Nouns) | Verbs (Actions) | Code Tokens |
+|-------|----------------|----------------|-------------|
+| 1     | 56.20%         | 45.02%         | 39.27%      |
+| 5     | 82.72%         | 74.12%         | 55.41%      |
+| 10    | 88.80%         | 81.64%         | 60.03%      |
+
+> Outperforms general-purpose models in predicting cybersecurity-specific terms and code elements.
+
+---
+
+## Downstream Tasks
+
+### 1. Document Embedding
+
+**Cross-Encoder Results**
+
+| Model                | mAP   | R@1   | NDCG@10 | MRR@10 |
+|----------------------|-------|-------|---------|--------|
+| ms-marco-TinyBERT-L2 | 0.920 | 0.849 | 0.964   | 0.955  |
+| **SecureBERT 2.0**   | 0.955 | 0.948 | 0.986   | 0.983  |
+
+**Bi-Encoder Results**
+
+| Model                    | mAP   | R@1   | MRR@10 |
+|--------------------------|-------|-------|--------|
+| all-MiniLM-L12-v2        | 0.912 | 0.924 | 0.945  |
+| **SecureBERT 2.0**       | 0.951 | 0.984 | 0.989  |
+
+> Demonstrates high precision in semantic search and scalable retrieval.
+
+---
+
+### 2. Named Entity Recognition (NER)
+
+| Model               | F1    | Recall | Precision |
+|--------------------|-------|--------|-----------|
+| CyBERT              | 0.351 | 0.281  | 0.467     |
+| SecureBERT          | 0.734 | 0.759  | 0.717     |
+| **SecureBERT 2.0**  | 0.945 | 0.965  | 0.927     |
+
+> Near-perfect recognition of cybersecurity entities such as Malware, Vulnerability, System, Indicator, and Organization.
+
+---
+
+### 3. Code Vulnerability Detection
+
+| Model        | Accuracy | F1    | Recall | Precision |
+|-------------|----------|-------|--------|-----------|
+| CodeBERT     | 0.627    | 0.372 | 0.241  | 0.821     |
+| CyBERT       | 0.459    | 0.630 | 1.000  | 0.459     |
+| **SecureBERT 2.0** | 0.655    | 0.616 | 0.602  | 0.630     |
+
+> Balanced detection performance with higher F1 score and reduced false positives compared to prior models.
+
+
+** All for models are available on Huggingface **
+## Hugging Face Model Paths
+
+| Task | Model Path |
+|------|------------|
+| SecureBERT 2.0 | `CiscoAITeam/SecureBERT2.0-base` |
+| Cross Encoder | `CiscoAITeam/SecureBERT2.0-cross_encoder` |
+| Bi-Encoder | `CiscoAITeam/SecureBERT2.0-biencoder` |
+| Named Entity Recognition (NER) | `CiscoAITeam/SecureBERT2.0-NER` |
+| Vulnerability Classification | `CiscoAITeam/SecureBERT2.0-code-vuln-detection` |
+
+# Getting Started
+
+This repository provides the full framework for pretraining, fine-tuning, and evaluating SecureBERT 2.0 across key cybersecurity tasks.
+
+Repository Structure
+```
+.
+├── mlm/                       # Model pretraining (Masked Language Modeling)
+│   ├── train.py                # Pretraining script for MLM
+│   └── SecureBERT_mlm_eval.py # MLM evaluation script
+├── vuln_classification/        # Code vulnerability detection
+│   ├── CodeVuln_train.py       # Fine-tuning SecureBERT for vulnerability detection
+│   └── CodeVuln_eval.py        # Evaluation on code vulnerability datasets
+├── rt2/ner/                    # Named Entity Recognition (NER) tasks
+│   ├── NER_train.py            # Fine-tuning SecureBERT for cybersecurity NER
+│   └── NER_eval.py             # Evaluation script for NER models
+├── doc_embedding/              # Document embedding tasks
+│   ├── BiEncoder_train.py      # Bi-encoder training for semantic search
+│   ├── CrossEncoder_train.py   # Cross-encoder training for fine-grained ranking
+│   ├── BiEncoder_eval.py       # Bi-encoder evaluation
+│   └── CrossEncoder_eval.py    # Cross-encoder evaluation
+├── opensource_data/            # Preprocessed datasets
+│   ├── data_vuln_dataset.parquet
+│   ├── data_vuln_dataset_test.parquet
+│   ├── data_NER_train.json
+│   ├── data_NER_test.json
+│   ├── data_sentence_pairs.parquet
+│   ├── data_sentence_pairs_test.parquet
+│   └── data_pretrain.parquet
+├── dataset.py                  # Dataset loading and preprocessing utilities
+├── requirements.txt            # Python dependencies
+├── LICENSE
+├── README.md
+├── CODE_OF_CONDUCT.md
+├── CONTRIBUTING.md
+├── SECURITY.md
+├── MAINTAINERS.md
+└── .gitignore
+```
+
+
+
+## Requirements
+
+- Python 3.10+
+- PyTorch 2.1+ with CUDA
+- Hugging Face Transformers
+- Lightning Fabric
+- tqdm
+
+## Installation
+
+1.  **Clone the repository (if applicable):**
+    ```bash
+    git clone <your-repo-url>
+    cd <your-repo-name>
+    ```
+
+2.  **Create a virtual environment (recommended):**
+    ```bash
+    python -m venv venv
+    source venv/bin/activate # On Windows: `venv\Scripts\activate`
+    ```
+
+3.  **Install the required Python packages:**
+    ```bash
+    pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121 # Adjust cu121 for your CUDA version
+    pip install transformers lightning tqdm pandas pyarrow
+    ```
+    *Note: Ensure your `torch` installation matches your CUDA version. The example above is for CUDA 12.1.*
+
+4.  **Ensure `dataset.py` is available: and also the datasets are available**
+
+## Train and Evaluate
+Every directory contains `train` and `eval` files. Make sure to customize them with your desired model or dataset path.
+
+```bash
+cd mlm
+```
+By default, the dataset is set to `ModernBertDataset()` from `dataset.py`, and the model is set to `nswerdotai/ModernBERT-base`.
+
+To start training on a single GPU, simply run:
+```bash
+python train.py
+```
+
+For multi-GPU setting, run:
+```bash
+torchrun --nproc_per_node=8 train.py 
+```
+
+For evaluation, provide a list of Hugging Face model IDs along with the evaluation dataset. Below is an example format for the MLM task.
 ```python
-## Usage
-from transformers import AutoTokenizer, AutoModel
+    sentences = [
+        "The attacker gained access through a [MASK] vulnerability.",
+        "Users should always enable [MASK] authentication for better security.",
+        "The malicious [MASK] was detected by the intrusion detection system.",
+        "The ransomware encrypted all [MASK] on the server.",
+        "A strong [MASK] policy helps prevent brute-force attacks."
+    ]
 
-# Load tokenizer and model
-tokenizer = AutoTokenizer.from_pretrained("<model_path>")
-model = AutoModel.from_pretrained("model_path")
+    ground_truths = ["software", "multi-factor", "payload", "files", "password"]
 
-# Encode text
-text = "This is an example sentence."
-inputs = tokenizer(text, return_tensors="pt")
+    model_ids = [
+        "CiscoAITeam/SecureBERT2.0-base",
+        "answerdotai/ModernBERT-base",
+        "ehsanaghaei/SecureBERT",
+        
+    ]
 
-# Get model outputs
-outputs = model(**inputs)
-
-# The last hidden states
-last_hidden_states = outputs.last_hidden_state
-print(last_hidden_states.shape)  # (batch_size, sequence_length, hidden_size)
 ```
 
+# Contribution
 
+We welcome contributions to improve SecureBERT 2.0, including:
+* New datasets and pretraining corpora
+* Additional downstream cybersecurity tasks
+* Model architecture enhancements
+* Optimized evaluation pipelines
 
-## Dataset Scripts
-
-- **`dataset.py`** – Global dataset loader.  
-- **`cont_load.py` & `primus_load.py`** – Load all datasets from HuggingFace Hub to local disk.  
-
-> All scripts include `if __name__ == "__main__"`.
-
----
-
-## Training and Evaluation Scripts
-
-### MLM / Base Model
-- **`train.py`** – Train MLM (SecureBERT 2.0) starting from ModernBert.  
-- **`code_mlm_eval.py`** – Code MLM evaluation for SecureBERT 2.0.  
-- **`SecureBert2_mlm_eval.py`** – Evaluation (`Verbs.csv` and `Object_pred.csv`) for SecureBERT 2.0.  
-- **`SecureBert_mlm_eval.py`** – Evaluation (`Verbs.csv` and `Object_pred.csv`) for original SecureBERT.  
-- **`run_modernbert.py`** – Single-instance inference for SecureBERT 2.0 MLM.  
-
-### BiEncoder
-- **`BiEncoder_train.py`** – Train BiEncoder model.  
-- **`BiEncoder_eval.py`** – Evaluation for BiEncoder downstream task.  
-
-### CrossEncoder
-- **`CrossEncoder_train.py`** – Train CrossEncoder model.  
-- **`CrossEncoder_eval.py`** – Evaluation for CrossEncoder downstream task.  
-- **`CrossEncoder_infer.py`** – Single-instance inference for CrossEncoder.  
-
-### NER
-- **`NER_train.py`** – Train NER downstream task.  
-- **`NER_eval.py`** – Evaluation for NER downstream task.  
-- **`NER_infer.py`** – Single-instance inference for NER.  
-
-### Code Vulnerability
-- **`vuln_sentiment_train.py`** – Train Code Vulnerability downstream task.  
-- **`CodeVuln_eval.py`** – Code vulnerability evaluation.  
-- **`CodeVuln_infer.py`** – Single-instance inference for code vulnerability.  
-
-
-
+Please review CONTRIBUTING.md for guidelines.
 
 ---
-
-## Filepaths in Lightning AI
-
-
-Weights for each task are currently saved on Google Drive and LightningAI. Deployment to Hugging Face is planned after approval:
-
-[Google Drive Link](https://drive.google.com/drive/folders/1RQkuU-kLtAb1VOuvqNvANv99OR6KFwNC?usp=share_link)
-
-- **Vulnerability Classification:**  
-  `secure_modern_bert/sentiment_classif/checkpoint_epoch_10.pth`
-
-- **Cross Encoder:**  
-  `secure_modern_bert/embedding_sim_weights/checkpoint_epoch_9.pth`
-
-- **Dual Encoder:**  
-  `secure_modern_bert/modernbert_dual_encoder_mnr/model.safetensors`
-
-- **MLM (base model):**  
-  `secure_modern_bert/final_base_modernsecurebert_pths/checkpoint_epoch_20.pth`
-
-- **NER (without test set augmentation):**  
-  `secure_modern_bert/final_ner_original/without_test/checkpoint_epoch_20.pth`
-
-- **NER (all possible training data):**  
-  `secure_modern_bert/final_ner_original/take_2/checkpoint_epoch_20.pth`
