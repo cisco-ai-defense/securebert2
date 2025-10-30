@@ -98,11 +98,11 @@ SecureBERT 2.0 demonstrates strong domain-specific understanding:
 
 | Task | Model Path |
 |------|------------|
-| SecureBERT 2.0 | `CiscoAITeam/SecureBERT2.0-base` |
-| Cross Encoder | `CiscoAITeam/SecureBERT2.0-cross_encoder` |
-| Bi-Encoder | `CiscoAITeam/SecureBERT2.0-biencoder` |
-| Named Entity Recognition (NER) | `CiscoAITeam/SecureBERT2.0-NER` |
-| Vulnerability Classification | `CiscoAITeam/SecureBERT2.0-code-vuln-detection` |
+| SecureBERT 2.0 | `cisco-ai/SecureBERT2.0-base` |
+| Cross Encoder | `cisco-ai/SecureBERT2.0-cross_encoder` |
+| Bi-Encoder | `cisco-ai/SecureBERT2.0-biencoder` |
+| Named Entity Recognition (NER) | `cisco-ai/SecureBERT2.0-NER` |
+| Vulnerability Classification | `cisco-ai/SecureBERT2.0-code-vuln-detection` |
 
 # Getting Started
 
@@ -207,7 +207,7 @@ For evaluation, provide a list of Hugging Face model IDs along with the evaluati
     ground_truths = ["software", "multi-factor", "payload", "files", "password"]
 
     model_ids = [
-        "CiscoAITeam/SecureBERT2.0-base",
+        "cisco-ai/SecureBERT2.0-base",
         "answerdotai/ModernBERT-base",
         "ehsanaghaei/SecureBERT",
         
