@@ -1,2 +1,2 @@
 # Maintainers
-- [eaghaei](https://github.com/eaghaei)
+- [ai-threat-intel@cisco.com](mailto:ai-threat-intel@cisco.com)
